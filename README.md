@@ -5,8 +5,6 @@ nomes femininos, masculinos e sobrenomes mais comuns de cada **estado** ou **mun
 
 ## 👥 Integrantes
 
-> ⚠️ Preencha com o nome completo de todos os integrantes antes de entregar.
-
 - Jean Ribeiro Penha
 - Camila Eduarda Lourenço
 
