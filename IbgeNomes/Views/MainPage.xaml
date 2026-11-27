@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="IbgeNomes.Views.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:IbgeNomes.Models"
+    xmlns:vm="clr-namespace:IbgeNomes.ViewModels"
+    x:DataType="vm:MainViewModel"
+    Title="Nomes do Brasil - Censo 2022">
+
+    <ContentPage.Resources>
+        <!-- Botões de categoria (abas): ficam preenchidos quando ativos -->
+        <Style x:Key="AbaStyle" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+            <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+            <Setter Property="BorderWidth" Value="1" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="MinimumHeightRequest" Value="36" />
+        </Style>
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray900}}" />
+            <Setter Property="Padding" Value="12" />
+        </Style>
+
+        <Style x:Key="LabelPequeno" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid Padding="16" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" RowSpacing="12">
+
+        <!-- 1. Seleção de localidade -->
+        <VerticalStackLayout Grid.Row="0" Spacing="4">
+            <Label Style="{StaticResource LabelPequeno}" Text="Estado" />
+            <Picker
+                x:Name="EstadoPicker"
+                Title="Selecione um estado"
+                ItemsSource="{Binding Estados}"
+                ItemDisplayBinding="{Binding Descricao, x:DataType=models:Estado}"
+                SelectedItem="{Binding EstadoSelecionado}" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Grid.Row="1" Spacing="4">
+            <Label Style="{StaticResource LabelPequeno}" Text="Município (opcional)" />
+            <Picker
+                Title="Selecione um município"
+                IsEnabled="{Binding PodeEscolherMunicipio}"
+                ItemsSource="{Binding Municipios}"
+                ItemDisplayBinding="{Binding Nome, x:DataType=models:Municipio}"
+                SelectedItem="{Binding MunicipioSelecionado}" />
+            <Label
+                IsVisible="{Binding CarregandoMunicipios}"
+                Style="{StaticResource LabelPequeno}"
+                Text="Carregando municípios..." />
+        </VerticalStackLayout>
+
+        <!-- Mensagem de erro com opção de tentar de novo -->
+        <Border
+            Grid.Row="2"
+            Padding="12"
+            BackgroundColor="#FDECEA"
+            IsVisible="{Binding TemErro}"
+            Stroke="#F5C2C0"
+            StrokeShape="RoundRectangle 10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Label
+                    Text="{Binding MensagemErro}"
+                    TextColor="#B3261E"
+                    VerticalOptions="Center" />
+                <Button
+                    Grid.Column="1"
+                    Padding="12,4"
+                    BackgroundColor="#B3261E"
+                    Command="{Binding TentarNovamenteCommand}"
+                    Text="Tentar de novo"
+                    TextColor="White" />
+            </Grid>
+        </Border>
+
+        <!-- 2. Resumo: o nome mais comum de cada categoria -->
+        <VerticalStackLayout Grid.Row="3" IsVisible="{Binding TemResultado}" Spacing="8">
+            <Label FontAttributes="Bold" FontSize="18" Text="{Binding LocalidadeAtual}" />
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <VerticalStackLayout>
+                        <Label Style="{StaticResource LabelPequeno}" Text="Mulheres" />
+                        <Label FontAttributes="Bold" FontSize="16" Text="{Binding TopMulher}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                    <VerticalStackLayout>
+                        <Label Style="{StaticResource LabelPequeno}" Text="Homens" />
+                        <Label FontAttributes="Bold" FontSize="16" Text="{Binding TopHomem}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <VerticalStackLayout>
+                        <Label Style="{StaticResource LabelPequeno}" Text="Sobrenome" />
+                        <Label FontAttributes="Bold" FontSize="16" Text="{Binding TopSobrenome}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+        </VerticalStackLayout>
+
+        <!-- 3. Abas: Mulheres / Homens / Sobrenomes -->
+        <Grid
+            Grid.Row="4"
+            ColumnDefinitions="*,*,*"
+            ColumnSpacing="8"
+            IsVisible="{Binding TemResultado}">
+            <Button
+                Grid.Column="0"
+                Command="{Binding SelecionarCategoriaCommand}"
+                CommandParameter="Mulheres"
+                Style="{StaticResource AbaStyle}"
+                Text="Mulheres">
+                <Button.Triggers>
+                    <DataTrigger Binding="{Binding MulheresAtivo}" TargetType="Button" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="TextColor" Value="White" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <Button
+                Grid.Column="1"
+                Command="{Binding SelecionarCategoriaCommand}"
+                CommandParameter="Homens"
+                Style="{StaticResource AbaStyle}"
+                Text="Homens">
+                <Button.Triggers>
+                    <DataTrigger Binding="{Binding HomensAtivo}" TargetType="Button" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="TextColor" Value="White" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <Button
+                Grid.Column="2"
+                Command="{Binding SelecionarCategoriaCommand}"
+                CommandParameter="Sobrenomes"
+                Style="{StaticResource AbaStyle}"
+                Text="Sobrenomes">
+                <Button.Triggers>
+                    <DataTrigger Binding="{Binding SobrenomesAtivo}" TargetType="Button" Value="True">
+                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                        <Setter Property="TextColor" Value="White" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+
+        <!-- 4. Lista (ranking) -->
+        <Grid Grid.Row="5">
+            <CollectionView ItemsSource="{Binding NomesExibidos}" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <Label
+                        Margin="0,24"
+                        HorizontalTextAlignment="Center"
+                        Style="{StaticResource LabelPequeno}"
+                        FontSize="14"
+                        Text="{Binding MensagemVazia}" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout ItemSpacing="8" Orientation="Vertical" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NomeRanking">
+                        <Border Style="{StaticResource CardStyle}">
+                            <Grid
+                                ColumnDefinitions="40,*,Auto"
+                                ColumnSpacing="8"
+                                RowDefinitions="Auto,Auto"
+                                RowSpacing="6">
+                                <Label
+                                    Grid.RowSpan="2"
+                                    FontAttributes="Bold"
+                                    FontSize="18"
+                                    Text="{Binding PosicaoTexto}"
+                                    TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                                    VerticalOptions="Center" />
+                                <Label
+                                    Grid.Column="1"
+                                    FontAttributes="Bold"
+                                    FontSize="16"
+                                    Text="{Binding Nome}" />
+                                <Label
+                                    Grid.Column="2"
+                                    Style="{StaticResource LabelPequeno}"
+                                    Text="{Binding FrequenciaTexto}"
+                                    VerticalOptions="Center" />
+                                <ProgressBar
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Grid.ColumnSpan="2"
+                                    Progress="{Binding Proporcao}"
+                                    ProgressColor="{StaticResource Primary}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <ActivityIndicator
+                HorizontalOptions="Center"
+                IsRunning="{Binding Carregando}"
+                IsVisible="{Binding Carregando}"
+                VerticalOptions="Start"
+                Margin="0,24" />
+        </Grid>
+    </Grid>
+</ContentPage>
