@@ -7,11 +7,8 @@ nomes femininos, masculinos e sobrenomes mais comuns de cada **estado** ou **mun
 
 > ⚠️ Preencha com o nome completo de todos os integrantes antes de entregar.
 
-- NOME COMPLETO DO INTEGRANTE 1
-- NOME COMPLETO DO INTEGRANTE 2
-- NOME COMPLETO DO INTEGRANTE 3 (se for trio)
-
-🎥 **Vídeo de demonstração:** _cole aqui o link do YouTube / Google Drive_
+- Jean Ribeiro Penha
+- Camila Eduarda Lourenço
 
 ---
 
